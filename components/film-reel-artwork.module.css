@@ -1,0 +1,68 @@
+/* The fully unrolled strip is the default, including for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .artwork {
+    animation: appear 300ms ease-out backwards;
+  }
+
+  /* Match the 356px spool in the SVG. Only the inset metal face moves. */
+  .face {
+    position: absolute;
+    left: calc(353 / 720 * 100%);
+    top: calc(12 / 398 * 100%);
+    width: calc(356 / 720 * 100%);
+    aspect-ratio: 1;
+    container-type: inline-size;
+    clip-path: ellipse(36% 47.5% at 56% 50%);
+  }
+
+  .turn {
+    height: 100%;
+    visibility: hidden;
+    transform-origin: 61% 51.3%;
+    animation: turn 1.7s 240ms cubic-bezier(.32, 0, .24, 1) backwards;
+  }
+
+  /* Flatten the photo to a front view before spinning it. The horizontal
+     correction is 1 / cos(41deg) on both sides of the inverse projection. */
+  .turn::before {
+    content: "";
+    display: block;
+    height: 100%;
+    background: url("/film-reel.webp") center / contain no-repeat;
+    transform-origin: inherit;
+    transform: scaleX(1.325) perspective(240cqw) rotateY(-41deg) scaleX(1.325);
+  }
+
+  .strip {
+    animation: unwind 1.3s 480ms cubic-bezier(.36, 0, .24, 1) backwards;
+  }
+
+  .perforations {
+    animation: feed 1.3s 480ms cubic-bezier(.36, 0, .24, 1) backwards;
+  }
+
+  .poster {
+    animation: appear 420ms ease-out backwards;
+  }
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes turn {
+  from { visibility: visible; transform: perspective(240cqw) rotateY(41deg) rotate(-130deg); }
+  to { visibility: visible; transform: perspective(240cqw) rotateY(41deg) rotate(0deg); }
+}
+
+@keyframes unwind {
+  from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); }
+  48% { clip-path: polygon(53% 0, 100% 0, 100% 100%, 43% 100%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+}
+
+@keyframes feed {
+  from { stroke-dashoffset: -437; }
+  to { stroke-dashoffset: 0; }
+}

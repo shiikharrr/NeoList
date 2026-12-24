@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 250">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff5d8f"/><stop offset=".5" stop-color="#ffb347"/><stop offset="1" stop-color="#4d2d8c"/></linearGradient></defs>
+  <rect width="180" height="250" fill="url(#sky)"/><circle cx="135" cy="65" r="28" fill="#ffd85c" opacity=".9"/><path d="M0 205 40 130l25 32 33-58 82 101v45H0Z" fill="#171328"/><path d="M20 250v-60h22v60m28 0v-80h20v80m30 0v-48h27v48" fill="#2f244e"/><text x="14" y="28" fill="#fff" font-family="Arial" font-size="10" letter-spacing="2">DEV FIXTURE</text><text x="14" y="224" fill="#fff" font-family="Arial" font-size="17" font-weight="700">NEON</text><text x="14" y="242" fill="#fff" font-family="Arial" font-size="17" font-weight="700">CITY</text>
+</svg>

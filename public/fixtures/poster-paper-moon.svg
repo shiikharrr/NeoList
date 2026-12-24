@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 250">
+  <defs><linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7bd1c9"/><stop offset="1" stop-color="#f6df8d"/></linearGradient></defs>
+  <rect width="180" height="250" fill="url(#paper)"/><path d="M0 160c38-40 62-31 93-13 29 17 51 14 87-29v132H0Z" fill="#31565b"/><path d="M15 175c40-22 60-24 88-9 30 16 45 9 65-10" stroke="#e9f6db" stroke-width="4" fill="none" opacity=".8"/><circle cx="130" cy="75" r="31" fill="#fff6c7" opacity=".9"/><text x="14" y="28" fill="#18373c" font-family="Arial" font-size="10" letter-spacing="2">DEV FIXTURE</text><text x="14" y="226" fill="#fff" font-family="Arial" font-size="16" font-weight="700">PAPER</text><text x="14" y="243" fill="#fff" font-family="Arial" font-size="16" font-weight="700">MOON</text>
+</svg>

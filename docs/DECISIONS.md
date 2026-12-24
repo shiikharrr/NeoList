@@ -11,3 +11,6 @@ Open. Subscription is a future possibility. The proposed 20–30 title limit and
 
 ## Community contributions
 Accepted as a later milestone. Submit proposals for moderation; never let public submissions directly overwrite verified data.
+
+## Monochrome cinematic direction
+Accepted for the foundation UI. NeoList uses a black-and-white interface so colorful licensed or fixture artwork remains the visual focus. Home combines a local photorealistic WebP spool with an SVG film strip and CSS motion. This keeps the metal and coiled film detail while allowing separate timing for the strip and posters. The three fictional posters are development fixtures. The opening plays once and respects reduced motion.

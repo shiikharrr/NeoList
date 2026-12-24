@@ -1,0 +1,6 @@
+import { Bell, Search } from "lucide-react";
+import { BottomNavigation, Sidebar } from "./navigation";
+
+export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <div className="flex min-h-screen"><Sidebar /><div className="min-w-0 flex-1"><header className="sticky top-0 z-10 flex h-[72px] items-center justify-between border-b border-white/[0.07] bg-background/80 px-5 backdrop-blur-xl sm:px-8"><div className="flex items-center gap-2 lg:hidden"><span className="grid size-8 place-items-center rounded-lg bg-accent text-sm font-bold text-background">N</span><span className="font-display font-semibold">Neo<span className="text-muted">List</span></span></div><div className="hidden text-sm text-muted lg:block">Your watch space</div><div className="flex items-center gap-2"><button className="grid size-10 place-items-center rounded-xl text-muted transition-colors hover:bg-white/[0.08] hover:text-white" aria-label="Search"><Search size={19} /></button><button className="grid size-10 place-items-center rounded-xl text-muted transition-colors hover:bg-white/[0.08] hover:text-white" aria-label="Notifications"><Bell size={19} /></button></div></header><main className="shell-grid min-h-[calc(100vh-72px)] px-5 pb-28 pt-8 sm:px-8 lg:px-12 lg:pb-12">{children}</main></div><BottomNavigation /></div>;
+}
