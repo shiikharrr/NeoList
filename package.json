@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint . --ext .ts,.tsx,.mjs",
+    "pretest": "tsc --target ES2020 --module commonjs --skipLibCheck --outDir .next/unit tests/model.test.ts tests/metadata.test.ts",
+    "test": "node --test .next/unit/tests/*.test.js",
+    "test:e2e": "node --test tests/guest.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -23,6 +26,7 @@
     "autoprefixer": "^10.4.20",
     "eslint": "^8.57.1",
     "eslint-config-next": "^15.1.0",
+    "playwright-core": "^1.66.1",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.2"

@@ -1,7 +1,7 @@
-# NeoList product requirements
+# WAHHList product requirements
 
 ## Mission
-Make deciding what to watch effortless. NeoList organizes movies, shows, anime and documentaries across streaming services.
+Make deciding what to watch effortless. WAHHList organizes movies, shows, anime and documentaries across streaming services.
 
 ## Core experience
 - Search titles, view details and save each title to multiple custom playlists.

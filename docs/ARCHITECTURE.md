@@ -16,5 +16,13 @@ UI calls application services. Services use repositories for persistence and ada
 
 Use unique source/type/external-ID keys and unique user/content and playlist/item membership constraints. Enforce ownership on the server and with database row-level security. Guest migration must be idempotent, preserve originals until verified and handle conflicts explicitly.
 
+## Milestone 2 persistence
+`features/library/catalog.ts` holds shared fixture metadata with stable IDs. `model.ts` applies changes to personal items, playlists and membership links. Personal data and revision are stored in IndexedDB. Milestone 3 adds a separate metadata map for saved provider titles without changing existing fixture IDs. The React provider in `guest.tsx` loads the guest library once per page load and publishes edits after the repository confirms the write.
+
+`storage.ts` stores a single document under key `local` in the `guests` store of database `neolist` v1. This keeps related changes atomic for the small local catalog. Each write checks the previous revision in the same transaction so a stale tab cannot overwrite a later save. Tabs do not sync live. Revisit document size and indexing before expanding the catalog.
+
+## Metadata service
+`features/metadata/service.ts` defines a provider-neutral interface and testable TMDB adapter. `server.ts` is guarded by `server-only` and reads environment credentials. API route handlers validate input and sanitize failures. Client search debounces and cancels requests. Details use saved metadata as a fallback. See [setup and licensing](METADATA.md).
+
 ## Integrations
 Evaluate TMDb licensing and attribution before public or commercial use. Do not infer current availability from a release date. Unknown provider links and release types should remain unknown. Keep API secrets server-side.

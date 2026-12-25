@@ -31,3 +31,25 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.045) 1px, transparent 0);
   background-size: 28px 28px;
 }
+
+@layer components {
+  .primary, .secondary, .icon-button {
+    @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-50;
+  }
+  .primary { @apply bg-white text-background hover:bg-accent-hover; }
+  .secondary { @apply border border-border bg-surface text-white hover:border-muted hover:bg-elevated; }
+  .icon-button { @apply w-11 px-0 text-muted hover:bg-elevated hover:text-white; }
+  .field {
+    @apply min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 py-2 text-base font-normal text-ink placeholder:text-neutral-500;
+  }
+  .label { @apply grid min-w-0 gap-2 text-sm font-medium text-neutral-300; }
+  .section-title { @apply font-display text-xl font-semibold tracking-tight sm:text-2xl; }
+  .page-title { @apply break-words font-display text-3xl font-semibold tracking-tight sm:text-4xl; }
+  .poster-grid { @apply grid grid-cols-2 gap-x-4 gap-y-7 min-[560px]:grid-cols-3 md:grid-cols-4 xl:grid-cols-5; }
+}
+
+:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+html { scroll-padding: 84px 0 108px; }
+html:has(dialog[open]) { overflow: hidden; }
+dialog::backdrop { background: rgb(0 0 0 / 78%); }
+input[type="checkbox"] { accent-color: white; }

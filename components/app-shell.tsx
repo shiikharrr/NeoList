@@ -1,6 +1,27 @@
-import { Bell, Search } from "lucide-react";
+import Link from "next/link";
+import { HardDrive } from "lucide-react";
 import { BottomNavigation, Sidebar } from "./navigation";
+import { BrandLogo } from "./brand-logo";
 
 export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <div className="flex min-h-screen"><Sidebar /><div className="min-w-0 flex-1"><header className="sticky top-0 z-10 flex h-[72px] items-center justify-between border-b border-white/[0.07] bg-background/80 px-5 backdrop-blur-xl sm:px-8"><div className="flex items-center gap-2 lg:hidden"><span className="grid size-8 place-items-center rounded-lg bg-accent text-sm font-bold text-background">N</span><span className="font-display font-semibold">Neo<span className="text-muted">List</span></span></div><div className="hidden text-sm text-muted lg:block">Your watch space</div><div className="flex items-center gap-2"><button className="grid size-10 place-items-center rounded-xl text-muted transition-colors hover:bg-white/[0.08] hover:text-white" aria-label="Search"><Search size={19} /></button><button className="grid size-10 place-items-center rounded-xl text-muted transition-colors hover:bg-white/[0.08] hover:text-white" aria-label="Notifications"><Bell size={19} /></button></div></header><main className="shell-grid min-h-[calc(100vh-72px)] px-5 pb-28 pt-8 sm:px-8 lg:px-12 lg:pb-12">{children}</main></div><BottomNavigation /></div>;
+  return (
+    <div className="flex min-h-screen">
+      <Sidebar />
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-10 flex h-[72px] items-center justify-between border-b border-white/[0.07] bg-background/90 px-5 backdrop-blur-xl sm:px-8">
+          <Link href="/" className="flex min-h-11 items-center gap-2 lg:hidden">
+            <BrandLogo />
+          </Link>
+          <div className="hidden text-sm text-muted lg:block">Your watch space</div>
+          <Link href="/profile" className="flex min-h-11 items-center gap-2 text-sm text-muted hover:text-white">
+            <HardDrive size={16} />Guest · Local only
+          </Link>
+        </header>
+        <main className="shell-grid min-h-[calc(100vh-72px)] px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 lg:px-12 lg:pb-12 lg:pt-8">
+          <div className="mx-auto max-w-6xl space-y-6">{children}</div>
+        </main>
+      </div>
+      <BottomNavigation />
+    </div>
+  );
 }

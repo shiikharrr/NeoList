@@ -28,4 +28,6 @@ Home uses `FilmReelArtwork` with a photorealistic, fully wound metal spool. Its 
 The local WebP files are generated artwork. The [asset prompts](HERO-ART.md) describe the spool and the three-panel poster fixture. Keep the axle, rim mask and frame crops aligned when replacing the images.
 
 ## Navigation
+The approved WAHHList rounded wordmark uses the supplied logo sheet through `BrandLogo`, with white lettering on the dark interface. Desktop navigation uses a 192px wordmark and mobile uses 144px. The separate film-strip W emblem is used for the browser icon. Preserve the supplied artwork.
+
 Home, Discover, Collection, Playlists and Profile. Use bottom navigation on phones and a sidebar when space permits. Provide usable empty, loading and error states.
