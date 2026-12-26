@@ -112,10 +112,58 @@ test("guest collection and playlists persist through refresh and browser restart
   await visible("No titles match. Try fewer filters or a different search.");
   await click("Clear all");
   await visible("2 titles · Local fixtures");
+  await page.goto(url);
+  await role("link","Decision Mode").click();
+  await click("Suspenseful");
+  await click("90–120 minutes");
+  await click("Continue");
+  await click("Show my picks");
+  await role("heading","Neon City").waitFor();
+  await fits();
+  await click("Surprise me");
+  await visible("Your surprise pick");
+  await nav("Playlists");
+  await click("New Smart Playlist");
+  await page.getByLabel("Start from a template").selectOption("Watching Now");
+  await click("Add condition");
+  await page.getByLabel("Genre 2").selectOption("Crime");
+  await fits();
+  await click("Save Smart Playlist");
+  await page.getByText("Watching Now",{exact:true}).click();
+  await click("Pin");
+  await role("button","Unpin").waitFor();
+  await page.reload();
+  await role("button","Edit Neon City").waitFor();
   await browser.close();
 
   // Same origin and disk profile, new browser process and desktop viewport.
   await launch(1440, 900);
+  await role("link","Decision Mode").click();
+  assert.equal(await role("button","Suspenseful").getAttribute("aria-pressed"),"true");
+  await click("Surprise me");
+  await role("heading","Neon City").waitFor();
+  await fits();
+  await click("Reset");
+  await click("Horror");
+  await click("Surprise me");
+  await visible("No saved titles match.");
+  await nav("Playlists");
+  await page.getByText("Watching Now",{exact:true}).click();
+  await role("button","Unpin").waitFor();
+  await click("Edit Neon City");
+  await page.getByLabel("Watch status").selectOption("Completed");
+  await click("Save changes");
+  await page.getByText(/No matches yet/).waitFor();
+  await click("Edit rules");
+  await page.getByLabel("Watch status 1").selectOption("Completed");
+  await click("Save Smart Playlist");
+  await click("Edit Neon City");
+  await page.getByLabel("Watch status").selectOption("Watching");
+  await click("Save changes");
+  await click("Delete");
+  await click("Delete Smart Playlist");
+  await role("heading","Playlists").waitFor();
+  await page.goto(url);
   await visible("Neon City");
   await visible("After Midnight");
   await fits();
@@ -177,7 +225,7 @@ test("guest collection and playlists persist through refresh and browser restart
   // Controlled API responses exercise UI and persistence without a TMDB credential.
   const tmdbTitle = { id: "tmdb:movie:100", source: "tmdb", mediaType: "movie", externalId: 100,
     name: "Metadata Test Movie", type: "Movie", year: 2025, releaseDate: "2025-01-02", overview: "A controlled test description.",
-    genres: ["Adventure"] };
+    genres: ["Adventure"], runtime:105, rating:8.2 };
   let searches = 0;
   await page.route("**/api/metadata/search?**", route => {
     searches++;
@@ -282,6 +330,18 @@ test("guest collection and playlists persist through refresh and browser restart
   await nav("Playlists");
   await page.getByText("Rainy day").click();
   await page.getByRole("region", { name: "Streaming availability" }).getByText("Subscription", { exact: true }).waitFor();
+  await page.goto(url+"/decision");
+  await click("Reset");
+  await click("Action-Packed");
+  await click("90–120 minutes");
+  await click("Continue");
+  await page.getByLabel("Platform").selectOption("15");
+  await click("Show my picks");
+  await role("heading","Metadata Test Movie").waitFor();
+  await page.getByText(/Matches .*Hulu/).waitFor();
+  await fits();
+  await click("Surprise me");
+  await visible("Your surprise pick");
   console.log("Country and service preferences persisted; provider filtering, offers and releases verified");
   assert.deepEqual(errors, []);
 });

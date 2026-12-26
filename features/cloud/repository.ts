@@ -66,7 +66,7 @@ export async function flushDraft(draft: Draft, persist: (draft: Draft) => Promis
   return next.pending ? flushDraft(next, persist, gateway) : next;
 }
 export function planMigration(device: Library, cloud: Library, choice: Choice): Draft {
-  const library = choice === "device" ? device : choice === "cloud" ? cloud : mergeLibraries(device, cloud);
+  const library = choice === "device" ? { ...device, smartPlaylists: device.smartPlaylists ?? [] } : choice === "cloud" ? cloud : mergeLibraries(device, cloud);
   const draft = { library, base: cloud.revision, guestRevision: device.revision, verifyMigration: choice !== "cloud" };
   return choice === "cloud" ? draft : prepare(draft);
 }

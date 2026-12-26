@@ -18,18 +18,24 @@ type RecordData = {
   id: number; title?: string; name?: string; overview?: string;
   release_date?: string; first_air_date?: string; poster_path?: string;
   genres?: { id: number; name: string }[]; genre_ids?: number[]; adult?: boolean;
-  media_type?: string;
+  media_type?: string; runtime?: number; episode_run_time?: number[];
+  vote_average?: number; vote_count?: number; original_language?: string;
 };
 export function normalize(data: RecordData, type: "movie" | "tv", genres: Record<number, string> = {}): Title {
   if (!Number.isSafeInteger(data.id) || data.id <= 0 || !(data.title || data.name)) throw new MetadataError("Invalid title response.");
   const date = (type === "movie" ? data.release_date : data.first_air_date) || "";
+  const runtime = type==="tv" ? data.episode_run_time?.[0] : data.runtime;
+  const names = data.genres?.map(g => g.name) ?? (data.genre_ids ?? []).flatMap(id => genres[id] ? [genres[id]] : []);
   return {
+    ...(runtime && runtime>0 ? { runtime } : {}),
+    ...(data.vote_count && data.vote_count>0 && data.vote_average!=null ? {rating:data.vote_average} : {}),
+    ...(data.original_language==="ja" && names.includes("Animation") ? {anime:true} : {}),
     id: `tmdb:${type}:${data.id}`, source: "tmdb", externalId: data.id, mediaType: type,
     name: (type === "movie" ? data.title : data.name) || "Untitled",
     type: type === "movie" ? "Movie" : "Series",
     year: /^\d{4}-\d{2}-\d{2}$/.test(date) ? Number(date.slice(0, 4)) : null,
     releaseDate: date, overview: data.overview || "",
-    genres: data.genres?.map(g => g.name) ?? (data.genre_ids ?? []).flatMap(id => genres[id] ? [genres[id]] : []),
+    genres: names,
     posterUrl: data.poster_path && /^\/[a-zA-Z0-9._-]+$/.test(data.poster_path) ? `https://image.tmdb.org/t/p/w500${data.poster_path}` : undefined,
   };
 }

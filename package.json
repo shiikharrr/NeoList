@@ -7,7 +7,7 @@
     "build": "next build && node scripts/build-pwa.mjs",
     "start": "next start",
     "lint": "eslint . --ext .ts,.tsx,.mjs",
-    "pretest": "tsc --target ES2022 --module commonjs --skipLibCheck --outDir .next/unit tests/model.test.ts tests/metadata.test.ts tests/availability.test.ts tests/cloud.test.ts tests/admin.test.ts",
+    "pretest": "tsc --target ES2022 --module commonjs --skipLibCheck --outDir .next/unit tests/model.test.ts tests/metadata.test.ts tests/availability.test.ts tests/cloud.test.ts tests/admin.test.ts tests/decision.test.ts",
     "test": "node --test .next/unit/tests/*.test.js",
     "test:e2e": "node --test tests/guest.test.mjs",
     "test:pwa": "node --test tests/pwa.test.mjs",

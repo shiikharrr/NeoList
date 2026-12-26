@@ -1,3 +1,4 @@
+import type { SmartPlaylist } from "../decision/engine";
 import { catalog, type Title } from "./catalog";
 
 export const statuses = ["Not Started", "Watching", "Completed", "Paused", "Dropped"] as const;
@@ -14,6 +15,7 @@ export type Item = {
 export type Playlist = { id: string; name: string; pinned: boolean };
 export type Library = {
   revision: number;
+  smartPlaylists?: SmartPlaylist[];
   preferences?: { country: string; providers: number[] };
   metadata?: Record<string, Title>;
   items: Item[];
@@ -32,6 +34,8 @@ export function newItem(contentId: string): Item {
 export class LibraryError extends Error {}
 
 export type Change =
+  | { kind:"smart"; list:SmartPlaylist }
+  | { kind:"deleteSmart"; id:string }
   | { kind: "preferences"; country: string; providers: number[] }
   | { kind: "members"; id: string; contentIds: string[] }
   | { kind: "create"; name: string; id: string }
@@ -48,6 +52,18 @@ export function applyChange(state: Library, change: Change): Library {
   const next = { ...state, revision: state.revision + 1 };
   const { items, playlists, memberships } = state;
   switch (change.kind) {
+    case "smart": {
+      const lists=state.smartPlaylists ?? [];
+      const list={...change.list,name:change.list.name.trim()};
+      if (!list.name || !list.rules.length || list.rules.some(r=>!r.value.trim())) throw new LibraryError("Enter a name and complete every rule.");
+      if (list.region && !/^[A-Z]{2}$/.test(list.region)) throw new LibraryError("Enter a two-letter region.");
+      if (lists.some(p=>p.id!==list.id && p.name.toLowerCase()===list.name.toLowerCase())) throw new LibraryError("Choose another Smart Playlist name.");
+      next.smartPlaylists=lists.some(p=>p.id===list.id) ? lists.map(p=>p.id===list.id?list:p) : [list,...lists];
+      break;
+    }
+    case "deleteSmart":
+      next.smartPlaylists=state.smartPlaylists?.filter(p=>p.id!==change.id) ?? [];
+      break;
     case "preferences":
       if (!/^[A-Z]{2}$/.test(change.country)) throw new LibraryError("Choose a valid country.");
       next.preferences = { country: change.country, providers: [...new Set(change.providers.filter(p => Number.isSafeInteger(p) && p > 0))] };

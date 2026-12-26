@@ -8,6 +8,7 @@ import { Cover, Empty, Modal, Problem } from "./controls";
 import { useGuest, useChange } from "./guest";
 import { ListForm, NewPlaylist } from "./list-form";
 import { savedTitles, type Playlist } from "./model";
+import { SmartDetail, SmartLists } from "../decision/smart";
 import { TitleBrowser } from "./titles";
 
 export function PlaylistGrid({ limit }: { limit?: number }) {
@@ -110,6 +111,8 @@ function PlaylistDetail({ list }: { list: Playlist }) {
 export function Playlists() {
   const params = useSearchParams();
   const { state } = useGuest();
+  const smart=state.smartPlaylists?.find(p=>p.id===params.get("smart"));
+  if (smart) return <SmartDetail key={smart.id} list={smart}/>;
   const id = params.get("list");
   const list = state.playlists.find(p => p.id === id);
   if (list) return <PlaylistDetail key={id} list={list} />;
@@ -121,6 +124,7 @@ export function Playlists() {
       </div>
       {id && <p role="status" className="text-muted">This playlist is no longer available.</p>}
       <PlaylistGrid />
+      <SmartLists />
     </>
   );
 }

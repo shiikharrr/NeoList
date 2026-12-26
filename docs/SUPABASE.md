@@ -29,3 +29,7 @@ Run `npm test` for validation, session, merge and retry tests. For SQL checks, u
 The optional browser test uses a production build with the temporary public URL `http://127.0.0.1:54321` and a dummy anon key. Set those environment variables for `npm run build`, then run `TEST_CLOUD_BROWSER=1 node --test tests/cloud-browser.test.mjs` with Edge installed. Rebuild without the dummy variables afterward. Real project verification requires configured credentials and an applied migration.
 
 Apply migration 002 next for the [admin console](ADMIN.md). Only explicitly authorized admins can request and confirm account deletion.
+
+## Smart Playlists
+
+After migration 002, apply supabase/migrations/20261226144352_smart_playlists.sql once. Existing profile ownership and active-account RLS apply to the new JSON column. The snapshot RPCs retain older clients’ definitions when the key is omitted. Run tests/sql/smart.sql after migrations in the disposable test cluster only. See [sync behavior](DECISION-MODE.md).

@@ -15,6 +15,7 @@ export default function HomePage() {
           <p className="mt-5 max-w-lg text-base leading-7 text-muted sm:text-lg">Save the titles you’re curious about, shape them into playlists, and find your next favorite without the endless scroll.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/discover" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-background transition-colors hover:bg-[#e5e5e5]">Discover something <ArrowRight size={17} /></Link>
+            <Link href="/decision" className="secondary"><Sparkles size={16}/>Decision Mode</Link>
             <NewPlaylist />
           </div>
         </div>

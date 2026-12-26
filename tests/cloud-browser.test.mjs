@@ -105,7 +105,18 @@ test("account migration and logout preserve the guest library", { skip: process.
   await page.getByLabel("Personal notes").fill("Account note");
   await button("Save changes").click();
   await page.getByRole("dialog").waitFor({ state: "hidden" });
+  await nav("Playlists");
+  await button("New Smart Playlist").click();
+  await page.getByLabel("Start from a template").selectOption("Not Watched");
+  await button("Save Smart Playlist").click();
+  await page.getByText("Not Watched",{exact:true}).waitFor();
   await context.setOffline(false);
+  for (let n=0; n<100 && !cloud.smartPlaylists?.length; n++) await page.waitForTimeout(50);
+  assert.equal(cloud.smartPlaylists[0].name,"Not Watched");
+  await page.reload();
+  await page.getByText("Not Watched",{exact:true}).click();
+  await button("Edit Neon City").waitFor();
+  await nav("Collection");
   await page.reload();
   await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
   const ordinary = page.waitForResponse(r=>r.url().endsWith("/admin/session"));

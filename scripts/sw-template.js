@@ -2,7 +2,7 @@
 const VERSION = __VERSION__;
 const ASSETS = __ASSETS__;
 const CACHE = "wahhlist-shell-" + VERSION;
-const PAGES = ["/", "/collection", "/playlists", "/discover", "/profile", "/offline-title"];
+const PAGES = ["/", "/collection", "/playlists", "/discover", "/profile", "/decision", "/offline-title"];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);

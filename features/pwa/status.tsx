@@ -50,7 +50,7 @@ export function PwaStatus() {
       const link = (event.target as Element | null)?.closest("a");
       if (!link || link.target || link.hasAttribute("download")) return;
       const url = new URL(link.href, location.href);
-      if (url.origin !== location.origin || !/^\/(?:$|collection$|playlists$|discover$|profile$|titles\/)/.test(url.pathname)) return;
+      if (url.origin !== location.origin || !/^\/(?:$|decision$|collection$|playlists$|discover$|profile$|titles\/)/.test(url.pathname)) return;
       event.preventDefault();
       event.stopPropagation();
       location.assign(url.href);

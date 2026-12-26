@@ -168,7 +168,7 @@ export function AccountLibrary({ userId, children }: { userId: string; children:
     {error ? <><button className="secondary" onClick={() => setAttempt(n => n + 1)}>Retry account load</button>
       <button className="secondary" onClick={() => void supabase()?.auth.signOut()}>Sign out</button></> : <p role="status">Loading account library…</p>}
   </div>;
-  const hasGuest = !!guest && !!(guest.items.length || guest.playlists.length || guest.preferences);
+  const hasGuest = !!guest && !!(guest.smartPlaylists?.length || guest.items.length || guest.playlists.length || guest.preferences);
   const migrate = hasGuest && draft.guestRevision !== guest?.revision && verified && !draft.pending && !conflict;
   return <LibraryContext.Provider value={{ state: draft.library, pending: busy, commit,
     sync: { status: conflict ? "Conflict needs review" : !online ? "Offline · saved on this device" : status,

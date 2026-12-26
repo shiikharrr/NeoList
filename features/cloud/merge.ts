@@ -8,6 +8,15 @@ export function mergeLibraries(device: Library, cloud: Library): Library {
     items: [...cloud.items], playlists: [...cloud.playlists], memberships: [...cloud.memberships],
     preferences: cloud.preferences ?? device.preferences,
   };
+  const smart=[...(cloud.smartPlaylists ?? [])];
+  for (const list of device.smartPlaylists ?? []) {
+    if (smart.some(p=>p.id===list.id)) continue;
+    let name=list.name;
+    let n=1;
+    while (smart.some(p=>p.name.toLowerCase()===name.toLowerCase())) name=list.name+" ("+(++n)+")";
+    smart.push({...list,name});
+  }
+  if (device.smartPlaylists || cloud.smartPlaylists) result.smartPlaylists=smart;
   const items = new Set(result.items.map(i => i.contentId));
   for (const item of device.items) if (!items.has(item.contentId)) {
     result.items.push(item); items.add(item.contentId);

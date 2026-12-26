@@ -98,6 +98,12 @@ test("production PWA keeps guest work available offline and across an update", {
   await cold.goto(origin);
   await cold.getByText(/Your saved library is still available/).waitFor();
   await cold.getByText("Neon City", { exact: true }).waitFor();
+  await cold.getByRole("link",{name:"Decision Mode"}).click();
+  await cold.getByRole("button",{name:"Dark",exact:true}).click();
+  await cold.getByRole("button",{name:"Surprise me"}).click();
+  await cold.getByRole("heading",{name:"Saved Movie"}).waitFor();
+  await cold.getByRole("button",{name:"Try another result"}).click();
+  await cold.getByRole("heading",{name:"Neon City"}).waitFor();
   await cold.close();
   await button("Manage titles").click();
   await page.getByLabel("Neon City").check();
@@ -127,6 +133,14 @@ test("production PWA keeps guest work available offline and across an update", {
   await button("Remove from Collection").click();
   await button("Confirm removal").click();
   await page.getByRole("dialog").waitFor({ state: "hidden" });
+  await nav("Playlists");
+  await button("New Smart Playlist").click();
+  await page.getByLabel("Start from a template").selectOption("Recently Added");
+  await button("Save Smart Playlist").click();
+  await page.getByText("Recently Added",{exact:true}).click();
+  await button("Edit Neon City").waitFor();
+  await page.reload();
+  await button("Edit Neon City").waitFor();
   await nav("Playlists");
   await page.getByText("Offline picks", { exact: true }).click();
   await button("Rename").click();

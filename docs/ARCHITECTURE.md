@@ -42,3 +42,7 @@ Supabase Auth restores sessions in the browser. The cloud gateway uses authentic
 ## Moderation
 
 The /moderation server page and action route use the signed-in Supabase client. Invoker RPCs read through RLS in review_internal. A private decision function rechecks the session, role and assignment under lock and commits the status and immutable event together. There are no client write grants. The admin console keeps its own authorization boundary. See [review operations](ADMIN.md).
+
+## Decision Mode and Smart Playlists
+
+Saved-title selection and rule evaluation share the pure engine in features/decision. Guest and cloud library snapshots store definitions separately from manual playlists. Account reads and writes use the existing owner-only active profile and private library functions. See [rules and persistence](DECISION-MODE.md).

@@ -6,7 +6,7 @@ The manifest uses the approved W emblem in 192px and 512px PNGs, plus a padded m
 
 ## Cache and data
 
-The worker precaches the public application pages, the offline title shell, local artwork and versioned Next.js static assets. The first online visit must finish installing the worker before offline launch works. Navigation tries the network and falls back to the cached page. Offline links use document navigation because Next.js client navigation needs server responses. Saved title details are read from IndexedDB through the existing guest library.
+The worker precaches the public application pages, Decision Mode, the offline title shell, local artwork and versioned Next.js static assets. The first online visit must finish installing the worker before offline launch works. Navigation tries the network and falls back to the cached page. Offline links use document navigation because Next.js client navigation needs server responses. Saved title details are read from IndexedDB through the existing guest library.
 
 API responses, external images, TMDb data and credentials are never cached by the worker. Remote posters may be unavailable offline. Search, fresh metadata, streaming preferences and availability refresh require a connection. Collection, playlists, saved metadata, edits and local filters remain available. Browser storage can be cleared or evicted and has no cloud backup.
 

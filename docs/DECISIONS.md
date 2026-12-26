@@ -42,3 +42,7 @@ Use Supabase Free for optional email/password accounts and private cloud librari
 ## Moderator scope
 
 Moderators review unassigned pending proposals and their own assignments. They receive a masked submitter identifier and shared content context. The review log is separate from account operations. Approval records a decision without modifying verified metadata. Public intake and follow-up remain separate work.
+
+## Saved-library decisions
+
+Use deterministic ranking and configurable genre mappings. Smart Playlists store rules with one region scope and evaluate current matches without membership writes. Keep recent picks device-local. See [Decision Mode](DECISION-MODE.md).

@@ -9,7 +9,7 @@ async function files(dir) {
 }
 const staticRoot = join(".next", "static");
 const assets = [
-  "/", "/collection", "/playlists", "/discover", "/profile", "/offline-title",
+  "/", "/collection", "/playlists", "/discover", "/profile", "/decision", "/offline-title",
   "/brand/wahhlist-logo.png", "/film-reel.webp", "/fixtures/catalog.webp",
   "/fixtures/film-frames.webp", "/fixtures/poster-neon-city.svg",
   "/fixtures/poster-orbit-fall.svg", "/fixtures/poster-paper-moon.svg",
