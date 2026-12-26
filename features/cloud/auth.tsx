@@ -20,7 +20,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === "SIGNED_OUT") {
         setRecovery(false);
         void fetch("/admin/session", { method:"DELETE" }).catch(()=>{});
-        if (location.pathname.startsWith("/admin")) location.replace("/profile");
+        if (location.pathname.startsWith("/admin") || location.pathname.startsWith("/moderation")) location.replace("/profile");
       }
     });
     const stop = observeSession<Session>(client.auth, next => { setSession(next); setReady(true); });

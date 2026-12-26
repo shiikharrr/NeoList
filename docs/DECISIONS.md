@@ -38,3 +38,7 @@ Use a dependency-free, build-generated service worker for the application shell.
 Only the project owner bootstraps admin access. The database verifies role and session per operation and keeps the audit log append-only for application roles. Administrators receive a limited account view that excludes personal notes. Moderators have no console access. See [admin operations](ADMIN.md).
 
 Use Supabase Free for optional email/password accounts and private cloud libraries. Preserve guest copies until the user explicitly clears them. Conflicts require a choice, with cloud fields winning duplicate-title merges. Use atomic revision-checked RPCs and durable operation IDs for sync. See [setup](SUPABASE.md).
+
+## Moderator scope
+
+Moderators review unassigned pending proposals and their own assignments. They receive a masked submitter identifier and shared content context. The review log is separate from account operations. Approval records a decision without modifying verified metadata. Public intake and follow-up remain separate work.

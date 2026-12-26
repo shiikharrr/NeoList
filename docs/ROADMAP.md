@@ -7,5 +7,5 @@
 5. **Complete.** Installable manifest, versioned shell cache, offline guest editing, network status and user-controlled updates. Chromium installation diagnostics and controlled offline browser tests pass. See [PWA behavior](PWA.md).
 6. **Implemented.** Optional Supabase email accounts, private cloud sync and explicit guest migration. Live Auth settings and database isolation checks passed. Email confirmation and end-to-end migration with a real account remain unverified. See [Supabase setup](SUPABASE.md).
 7. **Implemented.** Protected [admin console](ADMIN.md), user operations, account restrictions and audit log.
-8. Introduce moderated contributions and Decision Mode.
+8. **Partial.** Protected moderation queue, decisions and review history implemented. Community intake and Decision Mode remain open.
 9. Evaluate notifications, sharing, billing and further features.

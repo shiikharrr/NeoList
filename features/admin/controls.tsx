@@ -10,21 +10,26 @@ function post(path: string, token: string, body: object) {
 
 export function ConsoleEntry() {
   const token = useAuth().session?.access_token;
-  const [allowed, setAllowed] = useState("");
+  const [allowed, setAllowed] = useState<{ token:string; admin:boolean; review:boolean }>();
   useEffect(() => {
     if (!token) return;
     let active = true;
     async function check() {
       const response = await post("session", token!, {}).catch(() => null);
-      if (active) setAllowed(response?.ok ? token! : "");
+      if (active) setAllowed(response?.ok ? { token:token!, admin:response.headers.has("X-Admin"),
+        review:response.headers.has("X-Moderation") } : undefined);
     }
     void check();
     const timer = window.setInterval(check, 480000);
     return () => { active = false; clearInterval(timer); };
   }, [token]);
   // Force a new document so a previous account's router cache cannot supply admin data.
-  // eslint-disable-next-line @next/next/no-html-link-for-pages
-  return token && allowed === token ? <a className="secondary" href="/admin">Admin console</a> : null;
+  if (!token || allowed?.token !== token) return null;
+  return <>
+    {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+    {allowed.admin && <a className="secondary" href="/admin">Admin console</a>}
+    {allowed.review && <a className="secondary" href="/moderation">Moderation</a>}
+  </>;
 }
 
 export function AccountActions({ id, role, suspended, requested }: {

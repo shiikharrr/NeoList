@@ -38,3 +38,7 @@ The production build generates a versioned service worker for the public shell a
 After migration 002, public library RPCs check active account status before calling private implementations. A restrictive RLS policy also covers direct reads. The dynamic admin pages use the current session and database-authorized projections. Account changes and audit inserts share a transaction. See [administration](ADMIN.md).
 
 Supabase Auth restores sessions in the browser. The cloud gateway uses authenticated RPCs backed by normalized PostgreSQL tables and RLS. A separate IndexedDB key per user stores the account copy and pending operation. Guest storage remains independent. Revision checks and operation IDs protect concurrent and interrupted writes. See [Supabase setup](SUPABASE.md).
+
+## Moderation
+
+The /moderation server page and action route use the signed-in Supabase client. Invoker RPCs read through RLS in review_internal. A private decision function rechecks the session, role and assignment under lock and commits the status and immutable event together. There are no client write grants. The admin console keeps its own authorization boundary. See [review operations](ADMIN.md).

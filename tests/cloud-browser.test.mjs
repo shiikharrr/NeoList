@@ -25,6 +25,11 @@ test("account migration and logout preserve the guest library", { skip: process.
     Buffer.from(JSON.stringify({ sub: user.id, exp: Math.floor(Date.now()/1000)+3600, role: "authenticated" })).toString("base64url"), "signature"].join(".");
   let admin = false, resets = 0;
   const person = { id:"22222222-2222-4222-8222-222222222222", email:"target@example.invalid", role:"user", titles:0, playlists:0 };
+  let moderator = false;
+  const queue = ["First movie","Second movie","Third movie"].map((title,i)=>({
+    id: "33333333-3333-4333-8333-33333333333"+i,title,kind:"title",status:"pending",
+    submitted_at:user.created_at,submitter_mask:"abcdef",proposal:"Add this movie",events:[],
+  }));
   const api = createServer(async (req,res)=>{
     let raw="";
     for await (const chunk of req) raw+=chunk;
@@ -32,6 +37,19 @@ test("account migration and logout preserve the guest library", { skip: process.
     res.setHeader("content-type","application/json");
     if (req.url.startsWith("/auth/v1/recover") && args.email===person.email) {
       resets++; return res.end("{}");
+    }
+    if (req.headers.authorization==="Bearer "+jwt && req.url.includes("moderation_")) {
+      if (!admin && !moderator) {res.statusCode=403; return res.end('{"code":"42501"}');}
+      if (req.url.includes("moderation_allowed")) return res.end("true");
+      if (req.url.includes("moderation_read")) return res.end(JSON.stringify({
+        pending:queue.filter(row=>row.status==="pending").length,
+        rows:queue.filter(row=>(row.status!=="pending")===!!args.history),
+      }));
+      const row=queue.find(row=>row.id===args.contribution);
+      if (!row || row.status!=="pending") return res.end("false");
+      row.status={approve:"approved",reject:"rejected",request_info:"needs_info"}[args.decision];
+      row.events.push({date:user.created_at,previous:"pending",status:row.status,reason:args.explanation});
+      return res.end("true");
     }
     if (!admin || req.headers.authorization!=="Bearer "+jwt) {res.statusCode=403; return res.end("{}");}
     if (req.url.includes("console_allowed")) return res.end("true");
@@ -96,12 +114,46 @@ test("account migration and logout preserve the guest library", { skip: process.
   assert.equal((await ordinary).status(),403);
   assert.equal(cloud.items[0].notes, "Account note");
   assert.equal(await page.getByText("Admin console").count(),0);
+  const post = (path,data)=>context.request.post(origin+path,{headers:{Origin:origin,Authorization:"Bearer "+jwt},data});
+  const review = {id:queue[0].id,action:"approve",reason:""};
+  assert.ok(!(await (await context.request.get(origin+"/moderation")).text()).includes("First movie"));
+  assert.equal((await post("/moderation/action",review)).status(),403);
+  moderator=true;
+  await page.reload();
+  await page.getByRole("link",{name:"Moderation"}).click();
+  await page.getByText("First movie").waitFor();
+  assert.equal(await page.getByText("Admin console").count(),0);
+  for (const operation of ["role","suspend","unblock","reset","delete"]) {
+    assert.equal((await post("/admin/action",{subject:person.id,operation,role:"admin",
+      confirmation:operation==="delete"?"DELETE "+person.id:operation})).status(),403);
+  }
+  assert.equal(resets,0);
+  assert.equal((await post("/moderation/action",{...review,action:"reject"})).status(),400);
+  await button("Approve").first().click();
+  await page.getByText("Approved. Decision recorded.").waitFor();
+  await page.setViewportSize({width:375,height:812});
+  for (const label of ["Reject","Request more information"]) {
+    await button(label).first().click();
+    await page.getByText(/Enter a reason/).first().waitFor();
+    await page.getByLabel(/Reason/).first().fill("Check date");
+    await button(label).first().click();
+    await page.getByText(label==="Reject"?"Rejected. Decision recorded.":"More information requested. Decision recorded.").waitFor();
+  }
+  await page.getByText("No pending contributions.").waitFor();
+  await page.getByText("Review history").click();
+  await page.getByText("Check date").first().waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  moderator=false;
+  assert.equal((await post("/moderation/action",review)).status(),403);
+  assert.ok(!(await (await context.request.get(origin+"/moderation?tab=history")).text()).includes("First movie"));
+  await page.goto(origin+"/profile");
   admin = true;
   const authorization = page.waitForResponse(r=>r.url().endsWith("/admin/session"));
   await page.reload();
   assert.equal((await authorization).status(),200);
   await page.getByText("Admin console").click();
   await page.getByRole("heading",{name:"Admin overview"}).waitFor();
+  assert.ok((await (await context.request.get(origin+"/moderation?tab=history")).text()).includes("First movie"));
   await page.getByRole("link",{name:"Audit",exact:true}).click();
   await page.getByRole("heading",{name:"Audit log"}).waitFor();
   await page.getByRole("link",{name:"Users",exact:true}).click();

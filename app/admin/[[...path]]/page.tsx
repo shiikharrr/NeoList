@@ -60,13 +60,15 @@ export default async function Admin({params,searchParams}:{
   const people:Person[] = data.users ?? [];
   const events:Event[] = data.events ?? [];
   const href = (page:number)=>"?" + new URLSearchParams({page:String(page),sort:f.ordering,q:f.term});
+  const queue = section==="overview" ? await client.rpc("moderation_read") : null;
   const metrics = {"Registered users":data.registered,["New in "+f.days+" days"]:data.recent,"Saved titles":data.titles,
-    Playlists:data.playlists,Suspended:data.suspended,"Active users":null,"Provider launches":null,"Pending contributions":null};
+    Playlists:data.playlists,Suspended:data.suspended,"Active users":null,"Provider launches":null,"Pending contributions":queue?.data?.pending};
   return <div className="min-w-0 space-y-5">
     <nav aria-label="Administration" className="flex flex-wrap gap-2">
       {["Overview","Users","Audit"].map(label=><a key={label} className="secondary aria-[current=page]:bg-white aria-[current=page]:text-black"
         aria-current={label.toLowerCase()===(section==="detail"?"users":section)?"page":undefined}
         href={label==="Overview"?"/admin":"/admin/"+label.toLowerCase()}>{label}</a>)}
+      <a className="secondary" href="/moderation">Moderation</a>
     </nav>
     {typeof query.done==="string" && Object.hasOwn(actions,query.done) && <p role="status">{query.done==="reset"?"Recovery request accepted.":"Account action completed."}</p>}
     {section==="overview" && <>
