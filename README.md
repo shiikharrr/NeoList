@@ -20,6 +20,8 @@ See [Supabase setup](docs/SUPABASE.md) for optional accounts, the SQL migration 
 
 ## Checks
 
+See [Admin setup and privacy](docs/ADMIN.md) for the second migration, first administrator and account operations. Authorized administrators enter through Profile.
+
 ```powershell
 npm run lint
 npm run typecheck

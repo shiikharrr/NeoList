@@ -11,6 +11,7 @@ test("account migration and logout preserve the guest library", { skip: process.
   const server = createServer(app.getRequestHandler());
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const origin = "http://127.0.0.1:" + server.address().port;
+  assert.equal(process.env.NEXT_PUBLIC_SUPABASE_URL, "http://127.0.0.1:54321", "Use the isolated mock project");
   const browser = await chromium.launch({ channel: process.env.NEOLIST_BROWSER || "msedge", headless: true });
   t.after(async () => { await browser.close(); server.close(); await app.close(); });
   const context = await browser.newContext();
@@ -22,6 +23,26 @@ test("account migration and logout preserve the guest library", { skip: process.
     app_metadata: {}, user_metadata: {}, created_at: "2025-01-01T00:00:00Z" };
   const jwt = [Buffer.from('{"alg":"HS256","typ":"JWT"}').toString("base64url"),
     Buffer.from(JSON.stringify({ sub: user.id, exp: Math.floor(Date.now()/1000)+3600, role: "authenticated" })).toString("base64url"), "signature"].join(".");
+  let admin = false, resets = 0;
+  const person = { id:"22222222-2222-4222-8222-222222222222", email:"target@example.invalid", role:"user", titles:0, playlists:0 };
+  const api = createServer(async (req,res)=>{
+    let raw="";
+    for await (const chunk of req) raw+=chunk;
+    const args = JSON.parse(raw || "{}");
+    res.setHeader("content-type","application/json");
+    if (req.url.startsWith("/auth/v1/recover") && args.email===person.email) {
+      resets++; return res.end("{}");
+    }
+    if (!admin || req.headers.authorization!=="Bearer "+jwt) {res.statusCode=403; return res.end("{}");}
+    if (req.url.includes("console_allowed")) return res.end("true");
+    if (req.url.includes("console_action")) return res.end(JSON.stringify({ok:true,email:person.email}));
+    res.end(JSON.stringify({registered:1,users:[person],lists:[],items:[],events:[]}));
+  });
+  await new Promise(resolve=>api.listen(54321,"127.0.0.1",resolve));
+  t.after(()=>{api.close();api.closeAllConnections();});
+  const denied = await context.request.get(origin+"/admin/users/"+person.id);
+  assert.ok(!(await denied.text()).includes(person.email));
+  assert.equal((await context.request.post(origin+"/admin/action",{data:{}})).status(),403);
   await context.route("http://127.0.0.1:54321/**", async route => {
     const url = new URL(route.request().url());
     const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
@@ -69,9 +90,34 @@ test("account migration and logout preserve the guest library", { skip: process.
   await context.setOffline(false);
   await page.reload();
   await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+  const ordinary = page.waitForResponse(r=>r.url().endsWith("/admin/session"));
   await nav("Profile");
   await page.getByText(/Cloud sync · Synced/).waitFor();
+  assert.equal((await ordinary).status(),403);
   assert.equal(cloud.items[0].notes, "Account note");
+  assert.equal(await page.getByText("Admin console").count(),0);
+  admin = true;
+  const authorization = page.waitForResponse(r=>r.url().endsWith("/admin/session"));
+  await page.reload();
+  assert.equal((await authorization).status(),200);
+  await page.getByText("Admin console").click();
+  await page.getByRole("heading",{name:"Admin overview"}).waitFor();
+  await page.getByRole("link",{name:"Audit",exact:true}).click();
+  await page.getByRole("heading",{name:"Audit log"}).waitFor();
+  await page.getByRole("link",{name:"Users",exact:true}).click();
+  await page.getByText(person.email).click();
+  await page.setViewportSize({width:390,height:844});
+  await button("Suspend account").click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({state:"hidden"});
+  await button("Send password reset").click();
+  await button("Confirm").click();
+  await page.getByText("Recovery request accepted.").waitFor();
+  assert.equal(resets,1);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  admin=false;
+  assert.ok(!(await (await context.request.get(origin+"/admin/users/"+person.id)).text()).includes(person.email));
+  await page.goto(origin+"/profile");
   await button("Sign out").click();
   await page.getByRole("heading", { name: "Guest profile" }).waitFor();
   await nav("Collection");

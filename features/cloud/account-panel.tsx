@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "./auth";
+import { ConsoleEntry } from "../admin/controls";
 import { authMessage, supabase } from "./client";
 import { validateCredentials } from "./merge";
 import { useGuest } from "../library/guest";
@@ -50,12 +51,13 @@ export function AccountPanel() {
     <h2 className="section-title">{session ? "Account" : "Guest mode"}</h2>
     {session ? <>
       <p className="break-all">{session.user.email}</p>
+      <ConsoleEntry />
       <p role="status" className="text-sm text-muted">Cloud sync · {sync?.status ?? "Loading"}</p>
       <div className="flex flex-wrap gap-2">
         <button className="secondary" onClick={sync?.retry}>Retry sync</button>
         <button className="secondary" disabled={busy} onClick={() => void signOut()}>Sign out</button>
       </div>
-      <p className="text-sm text-muted">Account changes are saved on this device first and sync when connected. Pending changes stay on this device after sign-out. Account deletion is not available yet.</p>
+      <p className="text-sm text-muted">Account changes are saved on this device first and sync when connected. Pending changes stay on this device after sign-out. Contact an administrator for account deletion.</p>
     </> : <>
       <p className="text-sm text-muted">Guest data is stored on this device. Clearing browser storage may remove it. An account enables cloud backup of your library and private notes.</p>
       {configured ? <>

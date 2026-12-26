@@ -35,4 +35,6 @@ Use a dependency-free, build-generated service worker for the application shell.
 
 ## Optional accounts
 
+Only the project owner bootstraps admin access. The database verifies role and session per operation and keeps the audit log append-only for application roles. Administrators receive a limited account view that excludes personal notes. Moderators have no console access. See [admin operations](ADMIN.md).
+
 Use Supabase Free for optional email/password accounts and private cloud libraries. Preserve guest copies until the user explicitly clears them. Conflicts require a choice, with cloud fields winning duplicate-title merges. Use atomic revision-checked RPCs and durable operation IDs for sync. See [setup](SUPABASE.md).

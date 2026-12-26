@@ -7,7 +7,7 @@ import { Modal, Problem } from "../library/controls";
 import { useOnline } from "../pwa/network";
 import { supabase } from "./client";
 import { mergeLibraries } from "./merge";
-import { acknowledge, accountRecord, cloudGateway, planMigration, prepare, SyncConflict, type Choice, type Draft } from "./repository";
+import { AccountRestricted, acknowledge, accountRecord, cloudGateway, planMigration, prepare, SyncConflict, type Choice, type Draft } from "./repository";
 
 function Choices({ choose, busy, conflict }: { choose: (choice: Choice) => void; busy: boolean; conflict?: boolean }) {
   return <div className="grid gap-3">
@@ -30,6 +30,7 @@ export function AccountLibrary({ userId, children }: { userId: string; children:
   const [remote, setRemote] = useState<Library>();
   const [verified, setVerified] = useState(false);
   const [conflict, setConflict] = useState(false);
+  const [restricted, setRestricted] = useState(false);
   const [status, setStatus] = useState("Loading");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -60,7 +61,10 @@ export function AccountLibrary({ userId, children }: { userId: string; children:
       const device = await guestRepository.load();
       let cloud: Library | undefined;
       if (online && !local?.pending && !local?.verifyMigration) {
-        try { cloud = await cloudGateway.read(); } catch { /* Use the cached account copy if available. */ }
+        try { cloud = await cloudGateway.read(); } catch (error) {
+          if (error instanceof AccountRestricted) { if (active) setRestricted(true); return; }
+          // Other errors can use the cached account copy.
+        }
       }
       if (!active) return;
       if (!local && !cloud) { setError("Connect to load your account library, then retry."); setStatus("Unavailable"); return; }
@@ -91,7 +95,8 @@ export function AccountLibrary({ userId, children }: { userId: string; children:
       if (!latest.pending) setStatus("Synced");
     }).catch(async e => {
       if (!mounted.current) return;
-      if (e instanceof SyncConflict) {
+      if (e instanceof AccountRestricted) setRestricted(true);
+      else if (e instanceof SyncConflict) {
         setConflict(true); setStatus("Conflict needs review");
         try { setRemote(await cloudGateway.read()); } catch { setRemote(undefined); }
       } else setStatus("Sync pending · local copy retained");
@@ -153,6 +158,11 @@ export function AccountLibrary({ userId, children }: { userId: string; children:
     } catch { setError("Guest data changed in another tab. It was not cleared."); }
     finally { setBusy(false); }
   }
+  if (restricted) return <section className="space-y-3">
+    <p role="alert">Cloud access is restricted. Contact the project owner or sign out to use guest mode.</p>
+    <button className="secondary" onClick={()=>location.reload()}>Check access again</button>
+    <button className="secondary" onClick={()=>void supabase()?.auth.signOut({scope:"local"})}>Sign out</button>
+  </section>;
   if (!draft) return <div className="space-y-3">
     <Problem error={error} />
     {error ? <><button className="secondary" onClick={() => setAttempt(n => n + 1)}>Retry account load</button>

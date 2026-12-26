@@ -28,4 +28,4 @@ Run `npm test` for validation, session, merge and retry tests. For SQL checks, u
 
 The optional browser test uses a production build with the temporary public URL `http://127.0.0.1:54321` and a dummy anon key. Set those environment variables for `npm run build`, then run `TEST_CLOUD_BROWSER=1 node --test tests/cloud-browser.test.mjs` with Edge installed. Rebuild without the dummy variables afterward. Real project verification requires configured credentials and an applied migration.
 
-Account deletion is a future administrative flow. This release provides no deletion endpoint or destructive account action.
+Apply migration 002 next for the [admin console](ADMIN.md). Only explicitly authorized admins can request and confirm account deletion.

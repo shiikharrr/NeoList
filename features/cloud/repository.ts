@@ -12,6 +12,7 @@ export interface CloudGateway {
   write(library: Library, expected: number, operation: string): Promise<number>;
 }
 export class SyncConflict extends Error {}
+export class AccountRestricted extends Error {}
 function operationId() {
   return globalThis.crypto.randomUUID?.() ?? globalThis.crypto.getRandomValues(new Uint32Array(4)).join("-");
 }
@@ -28,6 +29,7 @@ export const cloudGateway: CloudGateway = {
     const client = supabase();
     if (!client) throw new Error("Cloud sync is not configured.");
     const { data, error } = await client.rpc("read_library").abortSignal(AbortSignal.timeout(12000));
+    if (error?.code === "42501") throw new AccountRestricted();
     if (error || !data) throw new Error("Couldn’t load the cloud library. Please retry.");
     return { ...emptyLibrary(), ...data } as Library;
   },
@@ -37,6 +39,7 @@ export const cloudGateway: CloudGateway = {
     const { data, error } = await client.rpc("write_library", {
       snapshot: payload(library), expected_revision: expected, operation_id: operation,
     }).abortSignal(AbortSignal.timeout(15000));
+    if (error?.code === "42501") throw new AccountRestricted();
     if (error?.code === "40001") throw new SyncConflict("Your cloud library changed on another device.");
     if (error || typeof data !== "number") throw new Error("Cloud sync couldn’t finish. Your local changes are retained.");
     return data;
