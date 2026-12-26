@@ -28,3 +28,7 @@ Accepted for the foundation UI. WAHHList uses a black-and-white interface so col
 
 ## Provider metadata
 TMDB credentials stay server-side. Movie and TV identifiers are namespaced separately. Existing guest documents and fixture IDs are preserved. New saved metadata remains separate from personal notes, tags, preferences and memberships. Live integration validation requires a local developer credential. See [metadata setup](METADATA.md).
+
+## PWA installation and offline behavior
+
+Use a dependency-free, build-generated service worker for the application shell. Keep personal data in IndexedDB and require an explicit refresh to activate updates. Never cache API responses or external credentials. See [PWA behavior](PWA.md).

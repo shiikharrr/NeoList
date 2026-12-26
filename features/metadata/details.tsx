@@ -7,7 +7,9 @@ import { useGuest } from "../library/guest";
 import { Cover, Problem } from "../library/controls";
 import { TitleEditor } from "../library/titles";
 import { MetadataCredits } from "./credits";
+import { useOnline } from "../pwa/network";
 export function TitleDetails({ id }: { id: string }) {
+  const online = useOnline();
   const { state } = useGuest();
   const cached = state.metadata?.[id] ?? catalog.find(t => t.id === id);
   const [remote, setRemote] = useState<Title>();
@@ -16,7 +18,7 @@ export function TitleDetails({ id }: { id: string }) {
   const [attempt, setAttempt] = useState(0);
   const [editing, setEditing] = useState(false);
   useEffect(() => {
-    if (!id.startsWith("tmdb:")) return;
+    if (!id.startsWith("tmdb:") || !online) { setLoading(false); setError(""); return; }
     let active = true;
     const controller = new AbortController();
     setLoading(true); setError("");
@@ -27,7 +29,7 @@ export function TitleDetails({ id }: { id: string }) {
     }).catch(e => { if (active) setError(e.message || "Couldn't load title."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; controller.abort(); };
-  }, [id, attempt]);
+  }, [id, attempt, online]);
   const title = remote ?? cached;
   return <div className="space-y-5">
     <Link className="secondary inline-flex" href="/discover">Back to Discover</Link>

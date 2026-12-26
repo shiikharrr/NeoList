@@ -8,7 +8,7 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
     <div className="flex min-h-screen">
       <Sidebar />
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-10 flex h-[72px] items-center justify-between border-b border-white/[0.07] bg-background/90 px-5 backdrop-blur-xl sm:px-8">
+        <header className="sticky top-0 z-10 flex h-[calc(72px+env(safe-area-inset-top))] items-center justify-between border-b border-white/[0.07] bg-background/90 px-5 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:px-8">
           <Link href="/" className="flex min-h-11 items-center gap-2 lg:hidden">
             <BrandLogo />
           </Link>

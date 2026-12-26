@@ -96,7 +96,10 @@ function PlaylistDetail({ list }: { list: Playlist }) {
             <p className="break-words text-muted">Delete “{list.name}”? Titles and personal details stay in Collection.</p>
             <Problem error={error} />
             <button className="primary" disabled={pending}
-              onClick={() => submit({ kind: "delete", id: list.id }, () => router.replace("/playlists"))}>Delete playlist</button>
+              onClick={() => submit({ kind: "delete", id: list.id }, () => {
+                if (navigator.onLine) router.replace("/playlists");
+                else location.replace("/playlists");
+              })}>Delete playlist</button>
           </div>
         </Modal>
       )}

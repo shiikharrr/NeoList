@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { Title } from "./catalog";
 import { useGuest } from "./guest";
+import { useOnline } from "../pwa/network";
 
 export function Modal({ name, close, children }: { name: string; close: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -25,10 +26,11 @@ export function Modal({ name, close, children }: { name: string; close: () => vo
 }
 
 export function Cover({ title, className }: { title: Title; className: string }) {
+  const online = useOnline();
   const [failed, setFailed] = useState(false);
   if (title.source === "tmdb") return (
     <span className={`relative block overflow-hidden bg-elevated ${className}`}>
-      {title.posterUrl && !failed ? (
+      {title.posterUrl && !failed && online ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={title.posterUrl} alt="" loading="lazy" className="h-full w-full object-cover" onError={() => setFailed(true)} />
       ) : <span className="absolute inset-0 grid place-items-center p-2 text-center text-xs text-muted">Poster unavailable</span>}

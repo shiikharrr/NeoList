@@ -5,14 +5,16 @@ import { PosterGrid, TitleBrowser } from "../library/titles";
 import { Empty, Problem } from "../library/controls";
 import { MetadataCredits } from "./credits";
 import type { SearchResult } from "./service";
+import { useOnline } from "../pwa/network";
 export function MetadataDiscover() {
+  const online = useOnline();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [sample, setSample] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<{ result?: SearchResult; error?: string; loading?: boolean }>({});
   useEffect(() => {
-    if (sample || !query.trim()) { setState({}); return; }
+    if (!online || sample || !query.trim()) { setState({}); return; }
     const controller = new AbortController();
     let active = true;
     setState({ loading: true });
@@ -27,7 +29,7 @@ export function MetadataDiscover() {
       }
     }, 350);
     return () => { active = false; clearTimeout(timer); controller.abort(); };
-  }, [query, page, sample, attempt]);
+  }, [query, page, sample, attempt, online]);
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
@@ -36,10 +38,11 @@ export function MetadataDiscover() {
       </div>
       {sample ? <><p className="text-muted">Fictional development fixtures. Existing saved samples remain available.</p><TitleBrowser titles={catalog} discover /></> : <>
         <label className="label">Search movies and TV shows
-          <input type="search" className="field" maxLength={200} value={query} placeholder="Search TMDB"
+          <input type="search" className="field" maxLength={200} value={query} placeholder="Search TMDB" disabled={!online}
             onChange={e => { setQuery(e.target.value); setPage(1); }} />
         </label>
-        {state.loading && <p role="status">Searching TMDB…</p>}
+        {!online && <p>TMDB search requires a connection. Sample titles and your saved library remain available.</p>}
+        {state.loading && online && <p role="status">Searching TMDB…</p>}
         {state.error && <><Problem error={state.error} /><button className="secondary" onClick={() => setAttempt(a => a + 1)}>Retry search</button></>}
         {!query.trim() && <Empty>Search for a movie or TV show to find your next watch.</Empty>}
         {state.result && <>

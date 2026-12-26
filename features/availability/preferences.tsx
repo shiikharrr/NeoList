@@ -4,7 +4,9 @@ import { useGuest, useChange } from "../library/guest";
 import { Problem } from "../library/controls";
 import type { Options } from "./service";
 import { ProviderIcon } from "./client";
+import { useOnline } from "../pwa/network";
 export function StreamingPreferences() {
+  const online = useOnline();
   const { state } = useGuest();
   const { submit, pending, error } = useChange();
   const [country, setCountry] = useState(state.preferences?.country ?? "IN");
@@ -15,6 +17,7 @@ export function StreamingPreferences() {
   const [saved, setSaved] = useState(false);
   useEffect(() => {
     let active = true;
+    if (!online) { setOptions(undefined); setFailure(""); return; }
     const controller = new AbortController();
     setOptions(undefined); setFailure("");
     fetch(`/api/availability?options=1&country=${country}`, { signal: controller.signal }).then(async r => {
@@ -23,7 +26,7 @@ export function StreamingPreferences() {
       if (active) setOptions(data);
     }).catch(e => { if (active) setFailure(e.message); });
     return () => { active = false; controller.abort(); };
-  }, [country, attempt]);
+  }, [country, attempt, online]);
   return <section className="space-y-4 rounded-2xl border border-border bg-surface p-4">
     <h2 className="section-title">Streaming preferences</h2>
     <p className="text-sm text-muted">Choose your country and favorite services. This does not detect or verify subscriptions.</p>
@@ -33,7 +36,8 @@ export function StreamingPreferences() {
         {options?.countries.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
       </select>
     </label>
-    {!options && !failure && <p role="status">Loading countries and services…</p>}
+    {!online && <p>Streaming service settings require a connection.</p>}
+    {online && !options && !failure && <p role="status">Loading countries and services…</p>}
     <Problem error={failure} />
     {failure && <button className="secondary" onClick={() => setAttempt(n => n + 1)}>Retry services</button>}
     {options && <fieldset>

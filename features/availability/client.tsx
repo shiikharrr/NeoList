@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useGuest } from "../library/guest";
 import { offerLabels, type Availability, type Provider } from "./service";
 import { prioritizeOffers } from "./filters";
+import { useOnline } from "../pwa/network";
 type Entry = { data?: Availability; error?: string };
 const cache = new Map<string, { expires: number; promise: Promise<Availability> }>();
 let active = 0;
@@ -29,6 +30,7 @@ async function request(id: string, country: string) {
 }
 export function useAvailability(ids: string[], region?: string) {
   const { state } = useGuest();
+  const online = useOnline();
   const country = region || state.preferences?.country || "IN";
   const key = JSON.stringify([...new Set(ids.filter(id => id.startsWith("tmdb:")))].sort());
   const [result, setResult] = useState<{ key: string; entries: Record<string, Entry> }>({ key: "", entries: {} });
@@ -37,6 +39,7 @@ export function useAvailability(ids: string[], region?: string) {
   useEffect(() => {
     let alive = true;
     setResult({ key: scope, entries: {} });
+    if (!online) return () => { alive = false; };
     for (const id of JSON.parse(key) as string[]) {
       request(id, country).then(data => {
         if (alive) setResult(prev => ({ key: scope, entries: { ...prev.entries, [id]: { data } } }));
@@ -45,7 +48,7 @@ export function useAvailability(ids: string[], region?: string) {
       });
     }
     return () => { alive = false; };
-  }, [key, country, attempt, scope]);
+  }, [key, country, attempt, scope, online]);
   const entries = result.key === scope ? result.entries : {};
   return { country, entries, retry: () => {
     for (const id of JSON.parse(key) as string[]) cache.delete(id + country);
@@ -65,11 +68,13 @@ export function regionName(code: string) {
 export function AvailabilityPanel({ id, details = false, region }: { id: string; details?: boolean; region?: string }) {
   const { entries, country, retry } = useAvailability([id], region);
   const { state } = useGuest();
+  const online = useOnline();
   if (!id.startsWith("tmdb:")) return <p className="mt-2 text-xs text-muted">Sample · Availability unknown</p>;
   const entry = entries[id];
   return <section aria-label="Streaming availability" className="mt-3 space-y-2 text-xs leading-5 text-muted">
     <p>{details ? `Where to watch in ${regionName(country)}` : `Where to watch · ${regionName(country)}`} · <Link className="underline" href="/profile">Change</Link></p>
-    {!entry && <p role="status">Checking availability…</p>}
+    {!online && <p>Availability refresh requires a connection.</p>}
+    {online && !entry && <p role="status">Checking availability…</p>}
     {entry?.error && <><p role="alert">{entry.error}</p><button className="secondary" onClick={retry}>Retry availability</button></>}
     {entry?.data && <>
       {Object.entries(offerLabels).map(([kind, label]) => {

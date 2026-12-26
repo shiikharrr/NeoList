@@ -3,6 +3,7 @@ import { strict as assert } from "node:assert";
 import { createAvailabilityService, safeWatchLink } from "../features/availability/service";
 import { applyChange, emptyLibrary, newItem } from "../features/library/model";
 import { matchesAvailability, prioritizeOffers } from "../features/availability/filters";
+import { createTmdbService } from "../features/metadata/service";
 test("availability separates offers, countries and exact release types with timestamps", async () => {
   let calls = 0;
   const service = createAvailabilityService(async path => {
@@ -56,4 +57,29 @@ test("combined provider, offer and release filters use the same offer", async ()
   assert.equal(matchesAvailability(data, { ...filters, availability: "none" }), false);
   const empty = await service.availability("tmdb:tv:1", "US");
   assert.ok(matchesAvailability(empty, { provider: "", offer: "", availability: "none", preferred: [] }));
+});
+test("TMDB requests use typed IDs and regional catalogs, then select the country from title results", async () => {
+  const calls: URL[] = [];
+  const service = createTmdbService("fixture-token", undefined, async input => {
+    const url = new URL(String(input)); calls.push(url);
+    if (url.pathname.includes("/watch/providers/")) return Response.json({ results: [] });
+    if (url.pathname.endsWith("/release_dates")) return Response.json({ results: [] });
+    return Response.json({ results: {
+      IN: { flatrate: [{ provider_id: 8, provider_name: "Netflix" }] },
+      US: { buy: [{ provider_id: 9, provider_name: "Store" }] },
+    } });
+  });
+  await service.availabilityOptions("IN");
+  await service.availabilityOptions("US");
+  const movie = await service.availability("tmdb:movie:7", "IN");
+  const tv = await service.availability("tmdb:tv:7", "US");
+  assert.equal(movie.offers[0].kind, "flatrate");
+  assert.equal(tv.offers[0].kind, "buy");
+  for (const country of ["IN", "US"]) {
+    for (const type of ["movie", "tv"]) {
+      assert.ok(calls.some(u => u.pathname === `/3/watch/providers/${type}` && u.searchParams.get("watch_region") === country));
+    }
+  }
+  assert.ok(calls.some(u => u.pathname === "/3/movie/7/watch/providers"));
+  assert.ok(calls.some(u => u.pathname === "/3/tv/7/watch/providers"));
 });

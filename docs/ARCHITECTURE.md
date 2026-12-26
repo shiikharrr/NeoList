@@ -28,3 +28,7 @@ Use unique source/type/external-ID keys and unique user/content and playlist/ite
 The replaceable AvailabilityService is composed into the server metadata service. Country/provider catalogs and title availability use bounded in-memory caches. Preferences remain personal guest data, while availability is a timestamped external snapshot. See [availability](AVAILABILITY.md).
 
 Evaluate TMDb licensing and attribution before public or commercial use. Do not infer current availability from a release date. Unknown provider links and release types should remain unknown. Keep API secrets server-side.
+
+## PWA
+
+The production build generates a versioned service worker for the public shell and static assets. Guest data stays in the existing IndexedDB repository. API and external responses bypass the worker cache. See [PWA behavior](PWA.md).

@@ -188,6 +188,7 @@ test("guest collection and playlists persist through refresh and browser restart
   await page.getByRole("searchbox").fill("Metadata");
   await visible("Metadata Test Movie");
   assert.equal(searches, 1);
+  await page.getByRole("region", { name: "Streaming availability" }).getByText("Subscription", { exact: true }).waitFor();
   await page.getByRole("article").getByRole("link", { name: "Title details" }).click();
   await role("heading", "Metadata Test Movie").waitFor();
   await visible("A controlled test description.");
@@ -210,6 +211,7 @@ test("guest collection and playlists persist through refresh and browser restart
   await visible("Metadata Test Movie");
   await browser.close();
   await launch(390, 844);
+  await page.route("**/api/metadata/title?**", route => route.fulfill({ json: tmdbTitle }));
   await visible("Metadata Test Movie");
   await nav("Collection");
   await page.getByRole("article").filter({ hasText: "Metadata Test Movie" }).getByRole("link", { name: "Title details" }).click();
@@ -259,6 +261,27 @@ test("guest collection and playlists persist through refresh and browser restart
   await visible("2025-01-02 · Digital");
   assert.match(await page.getByRole("link", { name: "Watch now · View options on TMDB" }).getAttribute("href"), /locale=US/);
   await fits();
+  await nav("Profile");
+  let optionRequests = [];
+  await page.route("**/api/availability?options=1&country=*", route => {
+    const country = new URL(route.request().url()).searchParams.get("country");
+    optionRequests.push(country);
+    if (optionRequests.length === 1) return route.fulfill({ status: 502, json: { error: "Couldn't reach TMDB. Please try again." } });
+    return route.fulfill({ json: {
+      countries: [{ code: "IN", name: "India" }, { code: "US", name: "United States" }],
+      providers: [{ id: country === "IN" ? 8 : 15, name: country === "IN" ? "Netflix" : "Hulu" }],
+    } });
+  });
+  await page.reload();
+  await role("button", "Retry services").waitFor();
+  await click("Retry services");
+  await page.getByLabel("Hulu", { exact: true }).waitFor();
+  await page.getByLabel("Availability country").selectOption("IN");
+  await page.getByLabel("Netflix", { exact: true }).waitFor();
+  assert.deepEqual(optionRequests, ["US", "US", "IN"]);
+  await nav("Playlists");
+  await page.getByText("Rainy day").click();
+  await page.getByRole("region", { name: "Streaming availability" }).getByText("Subscription", { exact: true }).waitFor();
   console.log("Country and service preferences persisted; provider filtering, offers and releases verified");
   assert.deepEqual(errors, []);
 });
