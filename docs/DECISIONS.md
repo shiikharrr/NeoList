@@ -14,6 +14,9 @@ Each saved title has one personal record shared by all its playlists. Deleting a
 
 Discover offers TMDB movies and TV shows with a separate Sample titles tab for fictional fixtures. Search and all selected genres and filters must match together. Tags belong to the guest and remain separate from predefined genres. Tags and playlist names ignore case for duplicate detection.
 
+## Streaming availability
+Availability uses JustWatch data through TMDB with attribution. Subscription, rental, purchase and free offers stay separate. Supplied TMDB watch-page URLs are the supported outbound destination. Digital dates are not labeled as verified OTT premieres. Country defaults to India, and preferred services are user choices without subscription detection.
+
 ## Monetization
 Open. Subscription is a future possibility. The proposed 20–30 title limit and feature-based premium model require a product-owner decision before enforcement.
 

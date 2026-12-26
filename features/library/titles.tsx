@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { AvailabilityPanel, useAvailability, regionName } from "../availability/client";
+import { matchesAvailability } from "../availability/filters";
 import { useState } from "react";
 import { BookmarkCheck, Plus, SlidersHorizontal } from "lucide-react";
 import { genres, types, type Title } from "./catalog";
@@ -81,7 +83,7 @@ export function TitleEditor({ title, close }: { title: Title; close: () => void 
   );
 }
 
-export function PosterGrid({ titles }: { titles: Title[] }) {
+export function PosterGrid({ titles, region }: { titles: Title[]; region?: string }) {
   const { state } = useGuest();
   const { submit, pending, error } = useChange();
   const [editing, setEditing] = useState<Title>();
@@ -101,6 +103,7 @@ export function PosterGrid({ titles }: { titles: Title[] }) {
                 {item && <span className="mt-2 block text-xs leading-5">{item.status} · {item.priority}</span>}
               </button>
               <Link className="mt-2 inline-flex min-h-11 items-center text-sm text-muted underline" href={`/titles/${encodeURIComponent(title.id)}`}>Title details</Link>
+              <AvailabilityPanel id={title.id} region={region} />
               {item ? (
                 <button className="secondary mt-3 w-full px-1" aria-label={`Edit ${title.name}`} onClick={() => setEditing(title)}>
                   <BookmarkCheck size={16} />Edit
@@ -123,11 +126,22 @@ export function PosterGrid({ titles }: { titles: Title[] }) {
 export function TitleBrowser({ titles, discover = false }: { titles: Title[]; discover?: boolean }) {
   const { state } = useGuest();
   const [filters, set] = useState(emptyFilters);
+  const [providerFilter, setProviderFilter] = useState("");
+  const [region, setRegion] = useState("");
+  const [offerFilter, setOfferFilter] = useState("");
+  const [availabilityFilter, setAvailabilityFilter] = useState("");
+  const availability = useAvailability(titles.map(t => t.id), region.length === 2 ? region : undefined);
+  const availableProviders = [...new Map(Object.values(availability.entries).flatMap(e => e.data?.offers ?? []).map(p => [p.id, p])).values()].sort((a,b) => a.name.localeCompare(b.name));
   const [expanded, expand] = useState(false);
   const tags = new Set(state.items.flatMap(i => i.tags.map(t => t.toLowerCase())));
   // Keep an active filter visible even after editing away its final matching tag.
   if (filters.tag) tags.add(filters.tag);
-  const filtered = titles.filter(t => matches(t, state.items.find(i => i.contentId === t.id), filters));
+  const filtered = titles.filter(t => matches(t, state.items.find(i => i.contentId === t.id), filters) && (() => {
+    const data = availability.entries[t.id]?.data;
+    if (!providerFilter && !offerFilter && !availabilityFilter) return true;
+    if (!data) return false;
+    return matchesAvailability(data, { provider: providerFilter, offer: offerFilter, availability: availabilityFilter, preferred: state.preferences?.providers ?? [] });
+  })());
   const fields = [
     ["type", "Content type", types],
     ["status", "Watch status", statuses],
@@ -145,6 +159,21 @@ export function TitleBrowser({ titles, discover = false }: { titles: Title[]; di
           <SlidersHorizontal size={16} />Filters{count > 0 && ` (${count})`}
         </button>
       </div>
+      {!discover && <label className="label">Streaming provider · {regionName(availability.country)}
+        <select className="field" value={providerFilter} onChange={e => setProviderFilter(e.target.value)}>
+          <option value="">All providers</option><option value="preferred">Preferred services</option>
+          {providerFilter && providerFilter !== "preferred" && !availableProviders.some(p => String(p.id) === providerFilter) && <option value={providerFilter}>Selected provider (no current offers)</option>}
+          {availableProviders.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+      </label>}
+      {!discover && <div className="grid gap-3 sm:grid-cols-3">
+        <label className="label">Filter region (two-letter code)<input className="field" maxLength={2} placeholder={availability.country} value={region} onChange={e => setRegion(/^[a-zA-Z]{0,2}$/.test(e.target.value) ? e.target.value.toUpperCase() : "")} /></label>
+        <label className="label">Offer type<select className="field" value={offerFilter} onChange={e => setOfferFilter(e.target.value)}><option value="">Any offer</option>{Object.entries({flatrate:"Subscription",free:"Free",ads:"Ads-supported",rent:"Rent",buy:"Buy"}).map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+        <label className="label">Availability<select className="field" value={availabilityFilter} onChange={e => setAvailabilityFilter(e.target.value)}><option value="">Any</option><option value="now">Available now</option><option value="upcoming">Upcoming release</option><option value="none">No availability listed</option></select></label>
+      </div>}
+      {providerFilter && <p role="status" className="text-sm text-muted">Only confirmed matches are shown. Unchecked or unavailable titles are excluded.</p>}
+      {providerFilter && titles.some(t => t.source && !availability.entries[t.id]) && <p role="status">Checking providers…</p>}
+      {Object.values(availability.entries).some(e => e.error) && <button className="secondary" onClick={availability.retry}>Retry provider checks</button>}
       {expanded && (
         <div className="space-y-4 rounded-2xl border border-border bg-surface p-4">
           <fieldset>
@@ -171,9 +200,9 @@ export function TitleBrowser({ titles, discover = false }: { titles: Title[]; di
       )}
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         <span role="status">{filtered.length} {filtered.length === 1 ? "title" : "titles"} · {titles.every(t => !t.source) ? "Local fixtures" : "Saved titles"}</span>
-        {(count > 0 || filters.search) && <button className="min-h-11 text-white underline" onClick={() => set(emptyFilters)}>Clear all</button>}
+        {(count > 0 || filters.search || providerFilter || offerFilter || availabilityFilter || region) && <button className="min-h-11 text-white underline" onClick={() => { set(emptyFilters); setProviderFilter(""); setRegion(""); setOfferFilter(""); setAvailabilityFilter(""); }}>Clear all</button>}
       </div>
-      {filtered.length ? <PosterGrid titles={filtered} /> : <Empty>No titles match. Try fewer filters or a different search.</Empty>}
+      {filtered.length ? <PosterGrid titles={filtered} region={region.length === 2 ? region : undefined} /> : <Empty>No titles match. Try fewer filters or a different search.</Empty>}
     </div>
   );
 }

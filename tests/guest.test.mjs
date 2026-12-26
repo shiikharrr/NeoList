@@ -34,6 +34,17 @@ test("guest collection and playlists persist through refresh and browser restart
     page = browser.pages()[0];
     page.setDefaultTimeout(5000);
     page.on("pageerror", error => errors.push(error.message));
+    await page.route("**/api/availability?**", route => {
+      const query = new URL(route.request().url()).searchParams;
+      const country = query.get("country");
+      const provider = { id: country === "US" ? 15 : 8, name: country === "US" ? "Hulu" : "Netflix" };
+      return route.fulfill({ json: query.has("options") ? {
+        countries: [{ code: "IN", name: "India" }, { code: "US", name: "United States" }], providers: [provider],
+      } : { id: query.get("id"), country, checkedAt: "2026-01-01T00:00:00Z",
+        offers: [{ ...provider, kind: "flatrate" }, { ...provider, kind: "rent" }],
+        releases: [{ date: "2025-01-02", type: "Digital" }],
+        link: "https://www.themoviedb.org/movie/100/watch?locale=" + country } });
+    });
     await page.goto(url);
     console.log("Loaded app");
   }
@@ -210,5 +221,44 @@ test("guest collection and playlists persist through refresh and browser restart
   }
   await fits();
   console.log("Provider metadata, collection and playlist membership survived restart alongside fixtures");
+  await nav("Profile");
+  assert.equal(await page.getByLabel("Availability country").inputValue(), "IN");
+  await page.getByLabel("Netflix", { exact: true }).check();
+  await click("Save streaming preferences");
+  await visible("Streaming preferences saved.");
+  await nav("Collection");
+  await page.getByRole("article").filter({ hasText: "Metadata Test Movie" }).getByRole("link", { name: "Title details" }).click();
+  await page.getByText(/Where to watch in India/).waitFor();
+  const watch = page.getByRole("link", { name: "Watch now · View options on TMDB" });
+  assert.match(await watch.getAttribute("href"), /locale=IN/);
+  assert.equal(await watch.getAttribute("target"), "_blank");
+  await page.context().route("https://www.themoviedb.org/**", route => route.fulfill({ body: "Viewing options", contentType: "text/plain" }));
+  const [optionsPage] = await Promise.all([page.waitForEvent("popup"), watch.click()]);
+  await optionsPage.waitForLoadState();
+  assert.match(optionsPage.url(), /locale=IN/);
+  await optionsPage.close();
+  await nav("Profile");
+  await page.getByLabel("Availability country").selectOption("US");
+  await page.getByLabel("Hulu", { exact: true }).check();
+  await click("Save streaming preferences");
+  await visible("Streaming preferences saved.");
+  await page.reload();
+  await page.getByLabel("Hulu", { exact: true }).waitFor();
+  assert.equal(await page.getByLabel("Availability country").inputValue(), "US");
+  assert.ok(await page.getByLabel("Hulu", { exact: true }).isChecked());
+  await fits();
+  await nav("Collection");
+  await page.getByLabel("Streaming provider", { exact: false }).selectOption("preferred");
+  await visible("1 title · Saved titles");
+  await visible("Metadata Test Movie");
+  assert.equal(await role("button", "Edit After Midnight").count(), 0);
+  await page.getByRole("region", { name: "Streaming availability" }).getByText("Subscription", { exact: true }).waitFor();
+  await page.getByRole("region", { name: "Streaming availability" }).getByText("Rental", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "Title details" }).click();
+  await role("heading", "Metadata Test Movie").waitFor();
+  await visible("2025-01-02 · Digital");
+  assert.match(await page.getByRole("link", { name: "Watch now · View options on TMDB" }).getAttribute("href"), /locale=US/);
+  await fits();
+  console.log("Country and service preferences persisted; provider filtering, offers and releases verified");
   assert.deepEqual(errors, []);
 });

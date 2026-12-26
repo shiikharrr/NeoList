@@ -54,6 +54,24 @@ test("live TMDB search, details, posters and guest persistence", { timeout: 1200
     const title = data.titles.find(t => t.name === name);
     assert.ok(title, "Expected title returned by live search");
     assert.ok(title.genres.length && title.overview && title.releaseDate && title.posterUrl);
+    const availabilityResponse = await page.request.get(origin + "/api/availability?id=" + encodeURIComponent(title.id) + "&country=IN");
+    assert.equal(availabilityResponse.status(), 200, "Live availability must succeed");
+    const availability = await availabilityResponse.json();
+    assert.equal(availability.country, "IN");
+    assert.ok(availability.checkedAt);
+    assert.ok(Array.isArray(availability.offers));
+    for (const offer of availability.offers) {
+      assert.ok(["flatrate", "rent", "buy", "free", "ads"].includes(offer.kind));
+      assert.ok(offer.name);
+    }
+    if (availability.link) assert.equal(new URL(availability.link).hostname, "www.themoviedb.org");
+    console.log(name + " India availability verified (" + availability.offers.length + " reported offers)");
+    const usResponse = await page.request.get(origin + "/api/availability?id=" + encodeURIComponent(title.id) + "&country=US");
+    assert.equal(usResponse.status(), 200);
+    const us = await usResponse.json();
+    assert.equal(us.country, "US");
+    assert.ok(Array.isArray(us.offers));
+    console.log(name + " US availability verified (" + us.offers.length + " reported offers)");
     await page.locator(`a[href="/titles/${encodeURIComponent(title.id)}"]`).click();
     await role("heading", name).waitFor();
     await page.waitForFunction(() => {

@@ -25,4 +25,6 @@ Use unique source/type/external-ID keys and unique user/content and playlist/ite
 `features/metadata/service.ts` defines a provider-neutral interface and testable TMDB adapter. `server.ts` is guarded by `server-only` and reads environment credentials. API route handlers validate input and sanitize failures. Client search debounces and cancels requests. Details use saved metadata as a fallback. See [setup and licensing](METADATA.md).
 
 ## Integrations
+The replaceable AvailabilityService is composed into the server metadata service. Country/provider catalogs and title availability use bounded in-memory caches. Preferences remain personal guest data, while availability is a timestamped external snapshot. See [availability](AVAILABILITY.md).
+
 Evaluate TMDb licensing and attribution before public or commercial use. Do not infer current availability from a release date. Unknown provider links and release types should remain unknown. Keep API secrets server-side.

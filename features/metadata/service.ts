@@ -1,7 +1,8 @@
+import { createAvailabilityService, type AvailabilityService } from "../availability/service";
 import type { Title } from "../library/catalog";
 
 export type SearchResult = { titles: Title[]; page: number; totalPages: number };
-export interface MetadataService {
+export interface MetadataService extends AvailabilityService {
   search(query: string, page: number): Promise<SearchResult>;
   details(id: string): Promise<Title>;
 }
@@ -46,6 +47,7 @@ export function createTmdbService(token?: string, apiKey?: string, request: type
     try { return await response.json(); } catch { throw new MetadataError("Invalid response from TMDB."); }
   }
   return {
+    ...createAvailabilityService(get),
     async search(query, page) {
       if (!query.trim() || query.length > 200 || !Number.isInteger(page) || page < 1 || page > 500) throw new MetadataError("Enter a search of 1–200 characters and a valid page.", 400);
       const [data, movies, shows] = await Promise.all([

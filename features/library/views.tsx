@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { StreamingPreferences } from "../availability/preferences";
 import { ArrowRight, Library } from "lucide-react";
 import { MetadataDiscover } from "../metadata/discover";
 import { MetadataCredits } from "../metadata/credits";
@@ -73,6 +74,7 @@ export function Profile() {
   return (
     <>
       <h1 className="page-title">Guest profile</h1>
+      <StreamingPreferences />
       <MetadataCredits />
       <StorageNotice />
       <div className="grid gap-3 sm:grid-cols-2">

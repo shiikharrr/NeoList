@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { AvailabilityPanel } from "../availability/client";
 import { catalog, type Title } from "../library/catalog";
 import { useGuest } from "../library/guest";
 import { Cover, Problem } from "../library/controls";
@@ -47,6 +48,7 @@ export function TitleDetails({ id }: { id: string }) {
         {title.source && <a className="secondary inline-flex" href={`https://www.themoviedb.org/${title.mediaType}/${title.externalId}`}>View on TMDB</a>}
       </div>
     </div>}
+    {title && <AvailabilityPanel id={id} details />}
     {editing && title && <TitleEditor title={title} close={() => setEditing(false)} />}
     {id.startsWith("tmdb:") && <MetadataCredits />}
   </div>;

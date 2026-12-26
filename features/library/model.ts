@@ -14,6 +14,7 @@ export type Item = {
 export type Playlist = { id: string; name: string; pinned: boolean };
 export type Library = {
   revision: number;
+  preferences?: { country: string; providers: number[] };
   metadata?: Record<string, Title>;
   items: Item[];
   playlists: Playlist[];
@@ -31,6 +32,7 @@ export function newItem(contentId: string): Item {
 export class LibraryError extends Error {}
 
 export type Change =
+  | { kind: "preferences"; country: string; providers: number[] }
   | { kind: "members"; id: string; contentIds: string[] }
   | { kind: "create"; name: string; id: string }
   | { kind: "rename"; id: string; name: string }
@@ -46,6 +48,10 @@ export function applyChange(state: Library, change: Change): Library {
   const next = { ...state, revision: state.revision + 1 };
   const { items, playlists, memberships } = state;
   switch (change.kind) {
+    case "preferences":
+      if (!/^[A-Z]{2}$/.test(change.country)) throw new LibraryError("Choose a valid country.");
+      next.preferences = { country: change.country, providers: [...new Set(change.providers.filter(p => Number.isSafeInteger(p) && p > 0))] };
+      break;
     case "members":
       if (!playlists.some(p => p.id === change.id)) throw new LibraryError("Playlist unavailable.");
       next.memberships = [
