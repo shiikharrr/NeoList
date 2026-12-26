@@ -32,3 +32,7 @@ Evaluate TMDb licensing and attribution before public or commercial use. Do not 
 ## PWA
 
 The production build generates a versioned service worker for the public shell and static assets. Guest data stays in the existing IndexedDB repository. API and external responses bypass the worker cache. See [PWA behavior](PWA.md).
+
+## Accounts and sync
+
+Supabase Auth restores sessions in the browser. The cloud gateway uses authenticated RPCs backed by normalized PostgreSQL tables and RLS. A separate IndexedDB key per user stores the account copy and pending operation. Guest storage remains independent. Revision checks and operation IDs protect concurrent and interrupted writes. See [Supabase setup](SUPABASE.md).

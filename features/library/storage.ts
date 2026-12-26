@@ -46,3 +46,27 @@ export const guestRepository = {
   load: () => transact(),
   save: (next: Library) => transact(next),
 };
+
+// Account copies use separate keys and never replace the guest document.
+export async function accountRecord<T>(userId: string, value?: T, expected?: T): Promise<T | undefined> {
+  const db = await openDatabase();
+  try {
+    return await new Promise<T | undefined>((resolve, reject) => {
+      const tx = db.transaction("guests", value === undefined ? "readonly" : "readwrite");
+      const store = tx.objectStore("guests");
+      const key = "account:" + userId;
+      const request = store.get(key);
+      request.onsuccess = () => {
+        if (value === undefined) return;
+        if (JSON.stringify(request.result) !== JSON.stringify(expected)) {
+          reject(new LibraryError("Account data changed in another tab. Refresh before editing."));
+          tx.abort();
+          return;
+        }
+        store.put(value, key);
+      };
+      tx.oncomplete = () => resolve(value ?? request.result as T | undefined);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally { db.close(); }
+}

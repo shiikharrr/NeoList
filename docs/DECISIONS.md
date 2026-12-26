@@ -32,3 +32,7 @@ TMDB credentials stay server-side. Movie and TV identifiers are namespaced separ
 ## PWA installation and offline behavior
 
 Use a dependency-free, build-generated service worker for the application shell. Keep personal data in IndexedDB and require an explicit refresh to activate updates. Never cache API responses or external credentials. See [PWA behavior](PWA.md).
+
+## Optional accounts
+
+Use Supabase Free for optional email/password accounts and private cloud libraries. Preserve guest copies until the user explicitly clears them. Conflicts require a choice, with cloud fields winning duplicate-title merges. Use atomic revision-checked RPCs and durable operation IDs for sync. See [setup](SUPABASE.md).

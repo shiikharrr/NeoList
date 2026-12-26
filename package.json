@@ -7,13 +7,14 @@
     "build": "next build && node scripts/build-pwa.mjs",
     "start": "next start",
     "lint": "eslint . --ext .ts,.tsx,.mjs",
-    "pretest": "tsc --target ES2020 --module commonjs --skipLibCheck --outDir .next/unit tests/model.test.ts tests/metadata.test.ts tests/availability.test.ts",
+    "pretest": "tsc --target ES2020 --module commonjs --skipLibCheck --outDir .next/unit tests/model.test.ts tests/metadata.test.ts tests/availability.test.ts tests/cloud.test.ts",
     "test": "node --test .next/unit/tests/*.test.js",
     "test:e2e": "node --test tests/guest.test.mjs",
     "test:pwa": "node --test tests/pwa.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^0.468.0",
     "motion": "^11.15.0",
     "next": "^16.5.3",

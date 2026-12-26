@@ -13,9 +13,10 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Discover searches TMDB movies and TV shows when configured. The Sample titles tab offers nine fictional local titles. Save one directly, or open its poster to choose playlists, status, priority, comma-separated tags and notes. In Collection and individual playlists, search and filters narrow the results together. A title must match every selected genre.
 
-Guest data lives in IndexedDB in this browser profile on this exact site and port. Clearing site data, uninstalling the browser, closing a private session or losing the device can erase the library. There is no cloud backup. Refresh a stale tab before editing if another tab has saved changes.
+Guest data lives in IndexedDB in this browser profile on this exact site and port. Clearing site data, uninstalling the browser, closing a private session or losing the device can erase the guest library. Optional accounts enable private cloud backup. Refresh a stale tab before editing if another tab has saved changes.
 
 See [metadata setup and licensing](docs/METADATA.md) to configure a server-side TMDB credential in `.env.local`.
+See [Supabase setup](docs/SUPABASE.md) for optional accounts, the SQL migration and guest migration behavior. See [PWA behavior](docs/PWA.md) for offline testing.
 
 ## Checks
 
@@ -25,6 +26,7 @@ npm run typecheck
 npm test
 npm run build
 npm run test:e2e
+npm run test:pwa
 ```
 
 `npm test` runs library and filtering tests. The separate browser test requires a production build and locally installed Microsoft Edge (or set `NEOLIST_BROWSER=chrome` for Chrome). It starts a temporary local server and reopens the same isolated browser profile to check persistence across a restart.

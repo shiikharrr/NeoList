@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { StreamingPreferences } from "../availability/preferences";
+import { AccountPanel } from "../cloud/account-panel";
+import { useAuth } from "../cloud/auth";
 import { ArrowRight, Library } from "lucide-react";
 import { MetadataDiscover } from "../metadata/discover";
 import { MetadataCredits } from "../metadata/credits";
@@ -71,12 +73,14 @@ export function Discover() {
 
 export function Profile() {
   const { state } = useGuest();
+  const { session } = useAuth();
   return (
     <>
-      <h1 className="page-title">Guest profile</h1>
+      <h1 className="page-title">{session ? "Account profile" : "Guest profile"}</h1>
+      <AccountPanel />
       <StreamingPreferences />
       <MetadataCredits />
-      <StorageNotice />
+      {!session && <StorageNotice />}
       <div className="grid gap-3 sm:grid-cols-2">
         <Link className="secondary" href="/collection">Collection · {state.items.length}<ArrowRight size={16} /></Link>
         <Link className="secondary" href="/playlists">Playlists · {state.playlists.length}<ArrowRight size={16} /></Link>

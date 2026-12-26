@@ -2,6 +2,7 @@ import Link from "next/link";
 import { HardDrive } from "lucide-react";
 import { BottomNavigation, Sidebar } from "./navigation";
 import { BrandLogo } from "./brand-logo";
+import { AccountIndicator } from "@/features/cloud/account-panel";
 
 export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -14,7 +15,7 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
           </Link>
           <div className="hidden text-sm text-muted lg:block">Your watch space</div>
           <Link href="/profile" className="flex min-h-11 items-center gap-2 text-sm text-muted hover:text-white">
-            <HardDrive size={16} />Guest · Local only
+            <HardDrive size={16} /><AccountIndicator />
           </Link>
         </header>
         <main className="shell-grid min-h-[calc(100vh-72px)] px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 lg:px-12 lg:pb-12 lg:pt-8">

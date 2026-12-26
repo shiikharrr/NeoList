@@ -4,21 +4,26 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { HardDrive } from "lucide-react";
 import { applyChange, LibraryError, type Change, type Library } from "./model";
 import { guestRepository } from "./storage";
+import { useAuth } from "../cloud/auth";
+import { AccountLibrary } from "../cloud/account-library";
 
 type Guest = {
   state: Library;
   pending: boolean;
   commit: (change: Change) => Promise<void>;
+  sync?: { status: string; retry: () => void };
 };
-const Context = createContext<Guest | null>(null);
+export const LibraryContext = createContext<Guest | null>(null);
 
 export function useGuest() {
-  const guest = useContext(Context);
+  const guest = useContext(LibraryContext);
   if (!guest) throw new Error("Guest library unavailable");
   return guest;
 }
 
 export function StorageNotice() {
+  const { session } = useAuth();
+  if (session) return null;
   return (
     <aside className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-4 text-sm leading-6 text-muted">
       <HardDrive size={20} className="mt-0.5 shrink-0 text-white" aria-hidden />
@@ -29,6 +34,13 @@ export function StorageNotice() {
 }
 
 export function GuestLibrary({ children }: { children: ReactNode }) {
+  const { session, ready } = useAuth();
+  if (!ready) return <p role="status">Restoring session…</p>;
+  return session ? <AccountLibrary key={session.user.id} userId={session.user.id}>{children}</AccountLibrary>
+    : <LocalGuestLibrary>{children}</LocalGuestLibrary>;
+}
+
+function LocalGuestLibrary({ children }: { children: ReactNode }) {
   const [state, setState] = useState<Library>();
   const [failure, setFailure] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -69,7 +81,7 @@ export function GuestLibrary({ children }: { children: ReactNode }) {
     </div>
   );
   if (!state) return <p role="status" className="text-muted">Opening local library…</p>;
-  return <Context.Provider value={{ state, pending, commit }}>{children}</Context.Provider>;
+  return <LibraryContext.Provider value={{ state, pending, commit }}>{children}</LibraryContext.Provider>;
 }
 
 export function useChange() {
